@@ -142,3 +142,16 @@ el usuario veía 6 de 8. PRUEBA: a 1600x720 con marco ancho (GAME_RATIO=1.74) el
 — 8 paneles + la barra inferior (capturado: evidence/pantalla/wide_v108_1600x720.png; antes ni siquiera se
 veía esa barra). FIX: fitGamebox usa ratio 1.74 (ancho completo) en vez de 760/640. APK v1.0.8
 (versionCode 1008), verify exit 0, regresión 21/21.
+
+## 2026-12-07 15:15 CST | lead | v1.0.9 — el usuario entregó su propio index.html con el arreglo de RAÍZ y
+tenía razón. Su añadido: `RufflePlayer.config.scale="showAll"` + `forceScale:true`. Verificado contra el
+código de ruffle.js: son opciones REALES (defaults del player: `scale:"showAll",forceScale:!1`) — SwF usa
+noBorder y el forceScale lo sobreescribe para mostrar el stage COMPLETO, nunca recortar. PRUEBA A/B (la que
+lo demuestra): con marco CUADRADO (1.19): MI versión sin forceScale -> 6 paneles (recorte); la del USUARIO
+con forceScale -> **8 paneles + barra inferior completos**. Y con marco ancho (1.74) ambas completas. Su
+archivo también trae dos mejoras reales al espejo de guardado (restore solo rellena claves que FALTAN —
+antes podía pisar un guardado más nuevo con un respaldo viejo; snapshot nunca escribe objeto vacío — antes
+un localStorage bloqueado podía borrar el único respaldo bueno) y snapshot en pagehide: ADOPTADAS. Texto de
+estado puesto en lenguaje de usuario ("loaded – toca PLAY"). APK v1.0.9 (versionCode 1009, sha256
+a321b35c7e35...), verify exit 0, regresión 21/21, prueba visual
+evidence/pantalla/final_v109_1600x720.png.
