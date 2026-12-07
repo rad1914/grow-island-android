@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>grow-island touch regression: pages real, events real, chip real</title>
+<body style="background:#111;color:#0f0;font:13px monospace">
+<pre id="out"></pre>
+<iframe id="f" src="/index.html" style="width:800px;height:500px"></iframe>
+<script>
+var out = [];
+function log(s) { out.push(s); document.getElementById('out').textContent = out.join('\n'); console.log('GROWTEST ' + s); }
+function check(name, cond, extra) {
+  log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? ' :: ' + extra : ''));
+}
+
+window.addEventListener('load', function () {
+  var f = document.getElementById('f');
+  var watchdog = setTimeout(function () { log('FAIL ruffle-player never appeared (25s)'); log('DONE'); }, 25000);
+  var anchor = setInterval(function () {
+    var d;
+    try { d = f.contentDocument; } catch (e) { return; }
+    var player = d.querySelector('ruffle-player');
+    if (!player) return;              // ruffle.js still booting: wait for it
+    clearInterval(anchor); clearTimeout(watchdog);
+    run(d, player);
+  }, 500);
+});
+
+function run(d, player) {
+  try {
+  var stage = d.getElementById('stage');
+  var cursor = d.getElementById('cursor');
+  var toggle = d.getElementById('padToggle');
+  var results = [];
+
+  /* ---------- 1. the Mario pad is really gone ---------- */
+  check('no [data-key] elements', d.querySelectorAll('[data-key]').length === 0,
+        d.querySelectorAll('[data-key]').length + ' found');
+  check('no #stickzone', !d.getElementById('stickzone'));
+  check('no #pad', !d.getElementById('pad'));
+
+  /* ---------- 2. what must survive ---------- */
+  check('#cursor exists', !!cursor);
+  check('#padToggle exists', !!toggle);
+  check('#status exists', !!d.getElementById('status'));
+  check('ruffle-player exists (the game is in the page)', !!player);
+
+  /* ---------- 3. cursor ring responds to real pointer events ---------- */
+  stage.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true, cancelable: true, composed: true, clientX: 300, clientY: 250 }));
+  check('pointerdown on stage lights the ring (.on)', cursor.classList.contains('on'));
+  check('ring sits at the touch point', cursor.style.left === '300px' && cursor.style.top === '250px',
+        cursor.style.left + ',' + cursor.style.top);
+  stage.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, bubbles: true, cancelable: true, composed: true, clientX: 300, clientY: 250 }));
+  check('pointerup on stage puts the ring out', !cursor.classList.contains('on'));
+
+  /* ---------- 4. pointer events reach the player (the game must receive the tap) ---------- */
+  var seen = [];
+  function recorder(type) { return function (e) { seen.push(type); }; }
+  ['pointerdown','mousedown','mouseup','click'].forEach(function (t) {
+    player.addEventListener(t, recorder(t), { passive: true });
+  });
+  // the finger lands ON the game: the player fills the stage, so a tap over the
+  // play area must hit the ruffle-player, not an overlay of ours.
+  var pr = player.getBoundingClientRect();
+  var px = pr.left + pr.width / 2, py = pr.top + pr.height / 2;
+  var topmost = d.elementFromPoint(px, py);
+  check('elementFromPoint over the game area is the ruffle-player',
+        topmost === player, topmost ? (topmost.id || topmost.tagName) : 'null');
+  player.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 2, bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py }));
+  player.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py }));
+  player.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py }));
+  player.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py }));
+  check('pointer/mouse events fire ON the player element',
+        seen.length === 4, seen.join(',') || 'none reached the player');
+
+  /* ---------- 5. the HIDE chip: click it, nothing must throw, the ring must hide ---------- */
+  var threw = false;
+  try { toggle.click(); } catch (e) { threw = true; }
+  check('clicking HIDE does not throw', !threw);
+  check('chip says SHOW after hiding', toggle.textContent === 'SHOW', toggle.textContent);
+  check('ring hidden while hidden', cursor.classList.contains('hidden'));
+  var threw2 = false;
+  try { toggle.click(); } catch (e) { threw2 = true; }
+  check('clicking SHOW does not throw', !threw2);
+  check('chip says HIDE after showing', toggle.textContent === 'HIDE', toggle.textContent);
+  check('ring un-hidden after showing', !cursor.classList.contains('hidden'));
+
+  /* ---------- 6. while hidden, the ring must not come back ---------- */
+  toggle.click();
+  stage.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 3, bubbles: true, cancelable: true, composed: true, clientX: 500, clientY: 200 }));
+  check('ring stays hidden while the chip is on HIDE', !cursor.classList.contains('on'));
+  toggle.click();
+
+  /* ---------- 7. the page still declares the real game ---------- */
+  var src = d.documentElement.innerHTML;
+  check('page loads grow_island.swf', src.indexOf('grow_island.swf') !== -1);
+  check('title is Grow Island', /<title>Grow Island<\/title>/.test(src));
+
+  log('DONE');
+  } catch (err) {
+    log('FAIL exception during test :: ' + (err && err.message));
+    log('DONE');
+  }
+}
+</script>

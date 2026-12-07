@@ -1,0 +1,22 @@
+PASS no [data-key] elements :: 0 found
+PASS no #stickzone
+PASS no #pad
+PASS #cursor exists
+PASS #padToggle exists
+PASS #status exists
+PASS ruffle-player exists (the game is in the page)
+PASS pointerdown on stage lights the ring (.on)
+PASS ring sits at the touch point :: 300px,250px
+PASS pointerup on stage puts the ring out
+PASS elementFromPoint over the game area is the ruffle-player :: RUFFLE-PLAYER
+PASS pointer/mouse events fire ON the player element :: pointerdown,mousedown,mouseup,click
+PASS clicking HIDE does not throw
+PASS chip says SHOW after hiding :: SHOW
+PASS ring hidden while hidden
+PASS clicking SHOW does not throw
+PASS chip says HIDE after showing :: HIDE
+PASS ring un-hidden after showing
+PASS ring stays hidden while the chip is on HIDE
+PASS page loads grow_island.swf
+PASS title is Grow Island
+DONE
