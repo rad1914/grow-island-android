@@ -64,3 +64,13 @@ agente-2 que no se pudieron reproducir se descartan.
 - Paneles que muestran "LOADING" en host: el juego carga arte de panel por escenarios; no se pudo
   determinar en headless si completan solos.
 - Repo sin remoto todavía (local). gofile/GitHub: pendiente de decisión del usuario.
+## 2026-12-06 18:59 CST | lead | ¡VERIFICADO EN DISPOSITIVO REAL! El usuario entregó captura de su teléfono
+(Screenshot_20261206-185852_Grow Island.png, 1600x720) corriendo el APK v1.0.1 en PLENA PARTIDA: la isla con
+todos los paneles crecidos y sus niveles (batería Lv2, chip Lv1, pico Lv3, antorcha Lv0, rueda Lv1, madera MAX,
+cono MAX, tornillo Lv3), los personajes (fuente y casa robot), la barra de paneles de abajo completa y el chip
+HIDE arriba. Cierra el pendiente que nunca se pudo cerrar en host: el puerto funciona en el teléfono y los
+TOQUES LLEGAN AL JUEGO (los paneles respondieron: están crecidos). Además responde la duda de los "LOADING":
+los iconos de panel se cargan al avanzar (en la captura todos muestran su arte real). Detalle menor heredado:
+la pastilla de estado dice "loaded – press A / tap START" (texto de la época de Mario) — cambio cosmético
+pendiente para la próxima build. A petición del usuario se recortó la captura (quitar las barras negras de
+letterbox): 1600x720 -> 1251x720, /root/Desktop/Grow-Island-sin-barras.jpg.
