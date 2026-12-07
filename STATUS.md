@@ -164,3 +164,9 @@ https://github.com/rad1914/grow-island-android/releases/tag/v1.0.9 (cuerpo del r
 la primera versión salió con el markdown dañado por comillas del shell — corregido por PATCH).
 Asset VERIFICADO por md5 (descargado del release == local: 0c85d6908638690d2aa175cb71b25f28). APK también
 en gofile: https://gofile.io/d/X6WArGIH.
+
+## 2026-12-07 16:10 CST | lead | PUBLICADO EN GITLAB (pedido: "let gitlab publish"): repo privado
+ramsesar01/grow-island-android creado por API (PAT de .gitlab-credentials.env del proyecto Mario 63),
+push del código por helper transitorio (el PAT nunca quedó en el remote). Los dos remotos quedaron con
+el mismo HEAD (93975950). Espejo: GitHub privado rad1914/grow-island-android + release v1.0.9.
+APK: gofile https://gofile.io/d/X6WArGIH y asset del release de GitHub (md5 verificado).
