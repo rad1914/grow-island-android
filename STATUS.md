@@ -74,3 +74,14 @@ los iconos de panel se cargan al avanzar (en la captura todos muestran su arte r
 la pastilla de estado dice "loaded – press A / tap START" (texto de la época de Mario) — cambio cosmético
 pendiente para la próxima build. A petición del usuario se recortó la captura (quitar las barras negras de
 letterbox): 1600x720 -> 1251x720, /root/Desktop/Grow-Island-sin-barras.jpg.
+
+## 2026-12-06 19:20 CST | lead | v1.0.2 (pedido: "let app no cropped"): la app debe mostrar el juego llenando
+la pantalla, sin caja/barras. `index.html`: `RufflePlayer.config.letterbox` "on" -> "off". MEDIDO en Chromium
+real (800x500): las barras negras pasaron de 208/141 px (en la captura del teléfono) a 20/20 px (~2.5 %) —
+el resto lo dibuja el propio SWF (su Stage.scaleMode interno), no se puede quitar desde fuera. PRECIO
+HONESTO: el juego es 760x640 (casi cuadrado) y la pantalla del teléfono es un rectángulo largo, así que al
+llenar la pantalla el diblogo se estira un poco (personajes más "rellenitos"); si el usuario prefiere las
+proporciones originales sin estiraje, las alternativas son barras delgadas (lo de antes) o bloquear la app
+en vertical — se lo dije, queda su decisión. APK v1.0.2 (versionCode 1002, sha256 c5efc6d9...,
+11,334,741 B), verify-webview-apk.sh exit 0 con los nuevos números. Evidencia:
+evidence/pantalla/fullscreen_v102_800x500.png.

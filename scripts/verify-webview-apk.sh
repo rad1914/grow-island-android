@@ -14,8 +14,8 @@ PY=python3
 # --- datos esperados (fuente de verdad: la descarga oficial) ---
 EXP_PKG=com.rad.growisland
 EXP_LABEL='Grow Island'
-EXP_VCODE=1001
-EXP_VNAME=1.0.1
+EXP_VCODE=1002
+EXP_VNAME=1.0.2
 EXP_SWF=grow_island.swf
 EXP_SWF_SHA=35e2c029623f335c772a07f419fc599bd034488600fe583dd37092f70d7a8bd7
 
