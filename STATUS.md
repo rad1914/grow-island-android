@@ -133,3 +133,12 @@ setLoadWithOverviewMode(true): en muchos teléfonos esa pareja ACERCA la página
 en false (confiamos en el viewport meta device-width/scale 1). APK v1.0.6 (versionCode 1006), verificado
 (exit 0), regresión 21/21, captura evidence/pantalla/unzoom_v106_800x500.png (juego centrado con márgenes
 >=8px por lado). Como no hay teléfono aquí, se eliminaron TODAS las causas posibles en vez de una.
+
+## 2026-12-07 14:40 CST | lead | v1.0.8 (pedido: "let game is not complete is cropped zoomed not all items
+rendering"). CAUSA RAIZ (por fin la buena): el SWF tiene stage 760x640 (ratio 1.19) pero su ESCENA REAL es
+ANCHA (fila de 8 paneles + barra inferior de idiomas/HowTo/sonido = ratio ~1.7). Con escalado interno del
+propio juego, un marco de ratio 1.19 (el "display square" de v1.0.3) recortaba los paneles de los extremos:
+el usuario veía 6 de 8. PRUEBA: a 1600x720 con marco ancho (GAME_RATIO=1.74) el juego renderiza COMPLETO
+— 8 paneles + la barra inferior (capturado: evidence/pantalla/wide_v108_1600x720.png; antes ni siquiera se
+veía esa barra). FIX: fitGamebox usa ratio 1.74 (ancho completo) en vez de 760/640. APK v1.0.8
+(versionCode 1008), verify exit 0, regresión 21/21.

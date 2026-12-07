@@ -109,9 +109,15 @@
       var r = stage.getBoundingClientRect();
       var vw = Math.max(1, r.width - 16), vh = Math.max(1, r.height - 16); // 8px de margen: que ningún borde toque
       if (!vw || !vh) return;
-      var s = Math.min(vw / 760, vh / 640);        // el mayor tamaño posible sin pasarse
-      box.style.width = Math.max(1, Math.floor(760 * s)) + "px";
-      box.style.height = Math.max(1, Math.floor(640 * s)) + "px";
+      // v1.0.8: proporción ANCHA COMPLETA (1.74), no la "cuadrada" del stage (760/640).
+      // El SWF usa escalado noBorder: con marco cuadrado escalaba por alto y RECORTABA
+      // los paneles de los extremos (el usuario veía 6 de 8). A 1.74 la escena entra
+      // completa — mismo tamaño con el que el usuario vio los 8 paneles en su primera
+      // captura (1251x720).
+      var GAME_RATIO = 1.74;
+      var s = Math.min(vw / GAME_RATIO, vh);   // el mayor tamaño posible sin pasarse
+      box.style.width = Math.max(1, Math.floor(GAME_RATIO * s)) + "px";
+      box.style.height = Math.max(1, Math.floor(s)) + "px";
     }
     fit();
     // v1.0.5: re-medir cuando el layout ya esté quieto (Ruffle arranca tarde y la barra
