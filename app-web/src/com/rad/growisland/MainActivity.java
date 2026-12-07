@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
         getWindow().setFlags(
                 WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        drawIntoCutout();
 
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
@@ -246,6 +247,23 @@ public class MainActivity extends Activity {
         if (p.endsWith(".json")) return "application/json";
         if (p.endsWith(".css")) return "text/css; charset=utf-8";
         return "application/octet-stream";
+    }
+
+    /**
+     * v1.0.7: dibujar también bajo el recorte/notch de la pantalla (SHORT_EDGES = 1).
+     * Sin esto, el WebView se aparta del notch (~34px en el teléfono del usuario) y el
+     * juego, aunque esté centrado en el área rectangular, se VE descentrado en la
+     * pantalla física. Por reflexión para no depender del SDK que compila (algunos
+     * android.jar no exponen la constante); en teléfonos sin recorte o API<28 no hace nada.
+     */
+    private void drawIntoCutout() {
+        try {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.getClass().getField("layoutInDisplayCutoutMode").setInt(lp, 1);
+            getWindow().setAttributes(lp);
+        } catch (Throwable ignored) {
+            // sin recorte de pantalla o Android viejo: perfecto, no hay nada que hacer
+        }
     }
 
     private void enterImmersive() {
