@@ -170,3 +170,9 @@ ramsesar01/grow-island-android creado por API (PAT de .gitlab-credentials.env de
 push del código por helper transitorio (el PAT nunca quedó en el remote). Los dos remotos quedaron con
 el mismo HEAD (93975950). Espejo: GitHub privado rad1914/grow-island-android + release v1.0.9.
 APK: gofile https://gofile.io/d/X6WArGIH y asset del release de GitHub (md5 verificado).
+
+## 2026-12-07 16:20 CST | lead | HECHO PÚBLICO (pedido: "let public" — el usuario, dueño del proyecto,
+decidió; se le advirtió que el SWF del fan-game queda visible). GitHub rad1914/grow-island-android ->
+public (verificado HTTP 200), GitLab ramsesar01/grow-island-android -> public. El release v1.0.9 y su APK
+son ahora descargables sin login (verificado por HTTP). Reversión: un PATCH a private en ambos si el
+usuario cambia de opinión.
