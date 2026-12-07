@@ -16,7 +16,12 @@
     -webkit-touch-callout: none;
     font-family: system-ui, sans-serif;
   }
-  #stage { position: absolute; inset: 0; background: #000; }
+  #stage { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; }
+  /* v1.0.3: el juego se ve CUADRADO (su proporción natural 760x640), centrado, y las
+     líneas negras de los lados son el fondo (pedido: "display square no matter black
+     lines side"). El #gamebox fija la proporción — como el SWF estira su contenido al
+     tamaño exacto de su área, un área con la proporción del juego = dibujo sin estirar. */
+  #gamebox { aspect-ratio: 760 / 640; height: 100%; width: auto; max-width: 100%; }
   ruffle-player { display: block; width: 100%; height: 100%; outline: none; }
 
   /* ================= circle cursor (visual only) ================= */
@@ -64,7 +69,7 @@
 </head>
 <body>
 
-<div id="stage"></div>
+<div id="stage"><div id="gamebox"></div></div>
 <div id="cursor"></div>
 
 <!-- the always-visible chip hides the action buttons (v1.0.12: the ONLY way to hide them) -->
@@ -77,7 +82,8 @@
   window.RufflePlayer = window.RufflePlayer || {};
   window.RufflePlayer.config = {
     autoplay: "on",          // the game itself decides what to do; never gate on a click
-    letterbox: "off",        // v1.0.2: llenar la pantalla (pedido: "app no cropped" — sin barras negras)
+    letterbox: "on",         // v1.0.3: el juego a su tamaño natural (pedido: "display square,
+                             // black lines on the sides are fine") — proporciona sin estirar
     backgroundColor: "#000000",
     contextMenu: "off",      // in-game menus, not the player's right-click menu
     unmuteOverlay: "hidden", // the game starts with music; do not show a mute button
@@ -147,7 +153,7 @@
       player.setAttribute("aria-label", "Grow Island");
       player.style.width = "100%";
       player.style.height = "100%";
-      document.getElementById("stage").appendChild(player);
+      document.getElementById("gamebox").appendChild(player);
 
       player.addEventListener("loadeddata", function () { say("loaded – press A / tap START"); });
       player.addEventListener("error", function (e) { say("player error: " + (e && e.detail ? e.detail : "unknown")); });

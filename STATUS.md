@@ -85,3 +85,14 @@ proporciones originales sin estiraje, las alternativas son barras delgadas (lo d
 en vertical — se lo dije, queda su decisión. APK v1.0.2 (versionCode 1002, sha256 c5efc6d9...,
 11,334,741 B), verify-webview-apk.sh exit 0 con los nuevos números. Evidencia:
 evidence/pantalla/fullscreen_v102_800x500.png.
+
+## 2026-12-06 19:55 CST | lead | v1.0.3 (pedido: "let display square no matter black lines side"): el juego debe
+verse CUADRADO (su proporción natural), con líneas negras a los lados sin problema. HALLAZGO de la ronda
+anterior: el ajuste `letterbox` de Ruffle NO manda aquí (el SWF estira su contenido al tamaño exacto de su
+área, así que con o sin letterbox salía 760x500 en 800x500 = estirado). SOLUCIÓN: contenedor `#gamebox`
+con `aspect-ratio: 760/640` envuelto alrededor del `ruffle-player` (el player ahora se inserta ahí) — como
+el SWF estira al área, un área con la proporción del juego = dibujo 1:1 sin estirar. MEDIDO en Chromium
+800x500: juego visible 594x500 (relación 1.19 == natural 760/640), barras negras de 103px por lado (el fondo
+de la página), estiramiento: NINGUNO. Regresión táctil 21/21 PASS intacta (el player sigue siendo el
+elemento de arriba sobre el área de juego y recibe los eventos). APK v1.0.3 (versionCode 1003, sha256
+b6b93715...), verify-webview-apk.sh exit 0. Evidencia: evidence/pantalla/square_v103_800x500.png.
