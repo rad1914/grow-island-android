@@ -123,3 +123,13 @@ barra de estado cambia el tamaño después del load); texto de estado "loaded �
 155/155 simétricas) y escena cuadrada. Regresión 21/21 PASS. APK v1.0.5 (versionCode 1005, sha256
 7da854ede4a4...). Si el descentrado persiste en el teléfono, es alineación interna del SWF y se
 documenta como tal (no ignorable desde fuera).
+
+## 2026-12-07 13:30 CST | lead | v1.0.6 (pedido: "let unzoom ensure all game displays in screen" — la captura
+del usuario (v1.0.4) mostraba el juego recortado). DOS CAUSAS IDENTIFICADAS Y LAS DOS ARREGLADAS:
+(a) v1.0.4 medía window.innerHeight (incluye la zona tras la barra de estado) -> el juego medía 720 de alto
+pero la barra se comía ~48px de arriba -> faltaba ver un pedazo. Arreglado en v1.0.5 (medir stage) y
+reforzado aquí con 8px de margen por lado. (b) el WebView llevaba setUseWideViewPort(true) +
+setLoadWithOverviewMode(true): en muchos teléfonos esa pareja ACERCA la página (zoom) y recorta. Ahora van
+en false (confiamos en el viewport meta device-width/scale 1). APK v1.0.6 (versionCode 1006), verificado
+(exit 0), regresión 21/21, captura evidence/pantalla/unzoom_v106_800x500.png (juego centrado con márgenes
+>=8px por lado). Como no hay teléfono aquí, se eliminaron TODAS las causas posibles en vez de una.

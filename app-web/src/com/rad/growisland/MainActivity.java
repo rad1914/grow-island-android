@@ -55,8 +55,9 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
-        s.setUseWideViewPort(true);
-        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(false);
+        s.setLoadWithOverviewMode(false);  // v1.0.6: juntas acercaban la página (zoom) y el
+        // juego se veía recortado; confiamos en el viewport meta (device-width, scale 1)
         // Hardware keyboard and gamepads deliver real key events; let them through.
         // The WebViewClient also carries the offline fallback: if the loopback HTTP
         // main frame ever fails inside the WebView (cleartext policy, proxy, loopback

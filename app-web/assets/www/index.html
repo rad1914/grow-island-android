@@ -107,7 +107,7 @@
       // medir la CAJA REAL del juego (no window: en el teléfono la ventana puede incluir
       // zonas que el área visible no tiene, p. ej. con la barra de estado asomada)
       var r = stage.getBoundingClientRect();
-      var vw = r.width, vh = r.height;
+      var vw = Math.max(1, r.width - 16), vh = Math.max(1, r.height - 16); // 8px de margen: que ningún borde toque
       if (!vw || !vh) return;
       var s = Math.min(vw / 760, vh / 640);        // el mayor tamaño posible sin pasarse
       box.style.width = Math.max(1, Math.floor(760 * s)) + "px";
