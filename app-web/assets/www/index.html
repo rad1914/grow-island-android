@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Grow Island</title>
+<style>
+  :root { --safe: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #000; overflow: hidden;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    font-family: system-ui, sans-serif;
+  }
+  #stage { position: absolute; inset: 0; background: #000; }
+  ruffle-player { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* ================= circle cursor (visual only) ================= */
+  #cursor {
+    position: absolute; left: -100px; top: -100px; width: 48px; height: 48px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,.8);
+    background: rgba(255,255,255,.10); pointer-events: none; z-index: 15;
+    box-shadow: 0 0 12px rgba(0,0,0,.55), inset 0 0 10px rgba(255,255,255,.12);
+    opacity: 0; transform: translate(-50%, -50%) scale(.75);
+    transition: opacity .12s ease, transform .07s ease, background .07s ease;
+  }
+  #cursor.on   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #cursor.press{ background: rgba(255,255,255,.32); transform: translate(-50%, -50%) scale(.8); }
+
+  /* ================= floating analog stick (v1.0.7) ================= */
+  /* Touch anywhere in the left zone and the stick materialises under your
+     thumb, exactly where you touched — no hunting for a fixed d-pad. */
+  #stickzone {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 46%;
+    pointer-events: auto; touch-action: none; z-index: 10;
+  }
+  #stickRing {
+    position: absolute; width: 132px; height: 132px; border-radius: 50%;
+    left: -200px; top: -200px; transform: translate(-50%, -50%);
+    border: 2px solid rgba(255,255,255,.30);
+    background: radial-gradient(circle at 50% 50%,
+      rgba(255,255,255,.10) 0%, rgba(255,255,255,.05) 58%, rgba(255,255,255,0) 72%);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.35), 0 0 10px rgba(0,0,0,.35);
+    opacity: 0; transition: opacity .12s ease; pointer-events: none;
+  }
+  #stickRing::after {           /* neutral centre mark */
+    content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+    border-radius: 50%; background: rgba(255,255,255,.28); transform: translate(-50%, -50%);
+  }
+  #stickRing.on { opacity: 1; }
+  #stickKnob {
+    position: absolute; width: 62px; height: 62px; border-radius: 50%;
+    left: -200px; top: -200px; transform: translate(-50%, -50%) scale(.9);
+    background: radial-gradient(circle at 35% 30%,
+      rgba(255,255,255,.95) 0%, rgba(255,255,255,.62) 55%, rgba(255,255,255,.30) 100%);
+    border: 2px solid rgba(255,255,255,.75);
+    box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 0 8px rgba(255,255,255,.25);
+    opacity: 0; transition: opacity .1s ease, transform .07s ease; pointer-events: none;
+  }
+  #stickKnob.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* ================= action pad (v1.0.14 comfortable grid) =================
+     Same bottom-right arc for the right thumb, now a COMPACT TWO-COLUMN GRID
+     instead of the old long diagonal: the hot pair (JUMP + FLUDD) rests at the
+     corner where the thumb naturally lies, the warm pair (SPIN + DOWN) sits
+     directly above them, and the cold pair (NOZZLE + USE) tops the grid — the
+     thumb fans out from the corner, never travels along a line. */
+  #pad { position: absolute; inset: var(--safe); pointer-events: none; z-index: 20; }
+  .btn {
+    position: absolute; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+    border: 1.5px solid rgba(255,255,255,.26);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: rgba(255,255,255,.88);
+    font: 700 13px/1.05 system-ui, sans-serif;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: auto; touch-action: none;
+    transition: transform .05s ease, background .05s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
+  }
+  .btn small { display: block; font-weight: 600; font-size: 9px; opacity: .75; margin-top: 1px; }
+  .btn.active { background: rgba(255,255,255,.34); border-color: rgba(255,255,255,.8); transform: scale(.94); }
+  .btn:active  { background: rgba(255,255,255,.22); }
+
+  /* per-button tint (kept from v1.0.9) + the v1.0.14 grid positions
+       row 1 (hot)   FLUDD | JUMP      JUMP keeps the corner, biggest
+       row 2 (warm)  DOWN  | SPIN
+       row 3 (cold)  NOZZLE| USE         */
+  #bJump  { --t: 255,92,104;  right: 12px;  bottom: 40px;  width: 92px; height: 92px; font-size: 19px; }
+  #bFludd { --t: 255,208,92;  right: 104px; bottom: 44px;  width: 70px; height: 70px; font-size: 12px; }
+  #bDown  { --t: 186,120,255; right: 118px; bottom: 130px; width: 62px; height: 62px; font-size: 20px; }
+  #bSpin  { --t: 96,172,255;  right: 36px;  bottom: 132px; width: 60px; height: 60px; }
+  #bShift { --t: 120,255,200; right: 178px; bottom: 202px; width: 50px; height: 50px; font-size: 17px; }
+  #bUse   { --t: 210,210,220; right: 106px; bottom: 200px; width: 56px; height: 56px; font-size: 12px; }
+  #bJump, #bFludd, #bSpin, #bShift, #bUse, #bDown { background: rgba(var(--t), .14); border-color: rgba(var(--t), .55); }
+  #bJump.active, #bFludd.active, #bSpin.active, #bShift.active, #bUse.active, #bDown.active { background: rgba(var(--t), .38); border-color: rgb(var(--t)); }
+
+  /* utilities: pause + camera zoom, out of the thumb's way */
+  #bMenu    { right: 14px; top: 12px; width: 50px; height: 50px; }
+  #bZoomOut { right: 70px; top: 12px; width: 36px; height: 36px; font-size: 16px; }
+  #bZoomIn  { right: 14px; top: 68px; width: 36px; height: 36px; font-size: 16px; }
+
+  /* status line: NO auto-hide — it stays until something replaces it */
+  #status {
+    position: absolute; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+    color: #fff; background: rgba(0,0,0,.5); border-radius: 999px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    padding: 5px 14px; font: 12px/1.2 system-ui, sans-serif; z-index: 30;
+    max-width: 90%; text-align: center; pointer-events: none;
+  }
+
+  /* ================= pad toggle: hides EVERYTHING touchable (v1.0.12) =================
+     The chip lives outside #pad and #stickzone and stays on screen in both states,
+     so it is always the way back. Top-LEFT on purpose: the right half is the
+     player's thumb, and the bottom-right corner now belongs to the action arc.
+     "Hidden" dims it so it can be forgotten. Since v1.0.12 the chip is the ONLY
+     way to hide the pad — the double-tap shortcut was removed (see the JS). */
+  #padToggleWrap { position: absolute; inset: var(--safe); pointer-events: none; z-index: 40; }
+  #padToggle {
+    position: absolute; left: 14px; top: 14px; width: 66px; height: 28px;
+    border-radius: 999px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.42); border: 1.5px solid rgba(255,255,255,.30);
+    color: rgba(255,255,255,.85); font: 700 10px/1 system-ui, sans-serif;
+    letter-spacing: .06em;
+    text-shadow: 0 1px 2px #000; pointer-events: auto; touch-action: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
+    transition: opacity .15s ease;
+  }
+  #padToggle.off { opacity: .38; }
+  #pad.hidden, #stickzone.hidden { display: none; }
+
+  /* small phones: slightly tighter grid (v1.0.14) */
+  @media (max-width: 620px) {
+    #bJump  { width: 74px; height: 74px; right: 10px; bottom: 34px; font-size: 17px; }
+    #bFludd { width: 56px; height: 56px; right: 82px; bottom: 38px; font-size: 11px; }
+    #bDown  { width: 52px; height: 52px; right: 92px; bottom: 100px; font-size: 17px; }
+    #bSpin  { width: 48px; height: 48px; right: 28px; bottom: 112px; }
+    #bShift { width: 44px; height: 44px; right: 118px; bottom: 160px; font-size: 15px; }
+    #bUse   { width: 46px; height: 46px; right: 54px; bottom: 168px; font-size: 11px; }
+    #bMenu    { width: 42px; height: 42px; right: 12px; top: 10px; }
+    #bZoomOut { width: 30px; height: 30px; right: 58px; top: 10px; font-size: 14px; }
+    #bZoomIn  { width: 30px; height: 30px; right: 12px; top: 56px; font-size: 14px; }
+    #padToggle { left: 10px; top: 10px; width: 58px; height: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+<div id="cursor"></div>
+
+<div id="stickzone">
+  <div id="stickRing"></div>
+  <div id="stickKnob"></div>
+</div>
+
+<!-- the always-visible way back to the controls (v1.0.12: the ONLY way to hide them) -->
+<div id="padToggleWrap"><div class="btn" id="padToggle" title="show / hide every touch control">HIDE</div></div>
+
+<div id="pad">
+  <!-- Action cluster, bottom-right arc for the right thumb. Every key below is
+       VERIFIED against the game's own AS2 (evidence/gen3_ffdec/export/scripts/):
+         A     jump      Key.isDown(67) || Key.isDown(32)   frame_2/DoAction_2.as:214
+         A also sends ArrowUp (38) — the very key the floating stick sends when
+           pushed up: front-flip at speed (DefineSprite_1105/frame_1/DoAction.as:175),
+           doors (+ KeyTapUP, DefineSprite_968_MainDoorClip/frame_3:10), look-up.
+         FLUDD spray    _root.KeySPACE() (C or Space)       frame_4/DoAction.as:133/664/755
+           — every nozzle (H hover / R rocket / T turbo) lives on the JUMP key, NOT on Z.
+             The old "C · FLUDD · Z" button was really the DIVE/TALK key.
+         B     spin      _root.KeySPIN() = X (88)           frame_4/DoAction.as:648
+         SHIFT nozzle   Key.isDown(16), edge-triggered      frame_4/DoAction.as:55
+         DOWN  ▼        _root.KeyDOWN() = Key.isDown(40)     frame_2/DoAction_2.as:118-133
+                          (view scroll reads isDown(40) too: frame_5/DoAction.as:235)
+         USE   talk/read KeyZ() = Z (90): signs, Toad text, cinema skips
+                   (DefineSprite_1013_CodedSign:8, DefineSprite_186:47, DefineSprite_648:50)
+       Still true from v1.0.10: A sends C AND Space so whichever the runtime maps,
+       the jump fires. -->
+       Key.isDown(67) || Key.isDown(32) (evidence/gen3_ffdec .../frame_2/DoAction_2.as:214),
+       so whichever a runtime maps correctly, the jump fires. -->
+  <div class="btn" id="bJump"  data-key="c" data-key2=" " data-key3="ArrowUp">A<small>JUMP · C+UP</small></div>
+  <div class="btn" id="bFludd" data-key="c" data-key2=" ">FLUDD<small>SPRAY · C</small></div>
+  <!-- v1.0.14: the DOWN key the floating stick stopped sending when its down
+       function was disabled (v1.0.13) — _root.KeyDOWN() = Key.isDown(40)
+       (evidence/gen3_ffdec/export/scripts/frame_2/DoAction_2.as:118-133); the
+       view scroll also reads isDown(40) (frame_5/DoAction.as:235). -->
+  <div class="btn" id="bDown"  data-key="ArrowDown">&#9660;<small>DOWN &#183; 40</small></div>
+  <div class="btn" id="bSpin"  data-key="x">B<small>SPIN · X</small></div>
+  <div class="btn" id="bShift" data-key="Shift">&#8679;<small>NOZZLE</small></div>
+  <div class="btn" id="bUse"   data-key="z">USE<small>TALK · Z</small></div>
+
+  <!-- pause / menu (P) -->
+  <div class="btn" id="bMenu" data-key="p">&#10073;&#10073;<small>MENU</small></div>
+
+  <!-- camera zoom (= / -) -->
+  <div class="btn" id="bZoomIn"  data-key="=">+</div>
+  <div class="btn" id="bZoomOut" data-key="-">&minus;</div>
+</div>
+
+<div id="status">starting player&hellip;</div>
+
+<script>
+  // Must be set before ruffle.js is evaluated.
+  window.RufflePlayer = window.RufflePlayer || {};
+  window.RufflePlayer.config = {
+    autoplay: "on",          // the game itself decides what to do; never gate on a click
+    letterbox: "on",         // keep the SWF's 450x300 aspect ratio (no stretching)
+    backgroundColor: "#000000",
+    contextMenu: "off",      // in-game menus, not the player's right-click menu
+    unmuteOverlay: "hidden", // the game starts with music; do not show a mute button
+    quality: "high",
+    volume: 1
+  };
+</script>
+<script src="ruffle/ruffle.js" onerror="document.getElementById('status').textContent='error: ruffle.js did not load'"></script>
+<script>
+(function () {
+  var statusEl = document.getElementById("status");
+  var player = null;
+
+  // v1.0.6+: no auto-hide. The line stays on screen until another message replaces it.
+  function say(msg) {
+    statusEl.textContent = msg;
+    statusEl.style.opacity = "1";
+  }
+
+  /* ---------------- save state ---------------- */
+  // The game saves its progress (file slots, records) into a Flash SharedObject, which
+  // Ruffle keeps in this origin's localStorage. Two layers protect it:
+  //   1. the app's fixed port keeps the origin (and therefore the localStorage key)
+  //      identical on every launch, so the primary save survives restarts;
+  //   2. window.sm63Snapshot / sm63Restore mirror that localStorage through the app's
+  //      SaveBridge into the app's private storage, and put it back before the game runs.
+  function sm63Snapshot() {
+    try {
+      var o = {};
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        o[k] = localStorage.getItem(k);
+      }
+      if (window.SaveBridge) { window.SaveBridge.save(JSON.stringify(o)); }
+    } catch (e) {}
+  }
+
+  function sm63Restore() {
+    var json = "";
+    try { if (window.SaveBridge) { json = window.SaveBridge.backup() || ""; } } catch (e) { json = ""; }
+    if (!json) return 0;
+    var n = 0;
+    try {
+      var o = JSON.parse(json);
+      for (var k in o) {
+        if (Object.prototype.hasOwnProperty.call(o, k)) {
+          localStorage.setItem(k, o[k]);
+          n++;
+        }
+      }
+    } catch (e) {}
+    return n;
+  }
+  window.sm63Snapshot = sm63Snapshot;
+  window.sm63Restore = sm63Restore;
+
+  function start() {
+    var restored = sm63Restore();
+    if (restored > 0) say("save restored (" + restored + " entries) \u2013 loading\u2026");
+    if (!window.RufflePlayer || !window.RufflePlayer.newest) {
+      say("error: ruffle.js failed to initialise");
+      return;
+    }
+    try {
+      var ruffle = window.RufflePlayer.newest();
+      player = ruffle.createPlayer();
+      player.setAttribute("aria-label", "Grow Island");
+      player.style.width = "100%";
+      player.style.height = "100%";
+      document.getElementById("stage").appendChild(player);
+
+      player.addEventListener("loadeddata", function () { say("loaded \u2013 press A / tap START"); });
+      player.addEventListener("error", function (e) { say("player error: " + (e && e.detail ? e.detail : "unknown")); });
+
+      // Keep the keyboard focus on the player element.
+      var focusPlayer = function () { try { player.focus(); } catch (e) {} };
+      player.addEventListener("pointerdown", focusPlayer);
+      player.addEventListener("pointerup", focusPlayer);
+
+      player.load({ url: "grow_island.swf", refererPolicy: "no-referrer" }).then(function () {
+        say("loaded \u2013 game is running");
+        focusPlayer();
+        try { if (player.play) player.play(); } catch (e) {}
+      }).catch(function (err) {
+        say("load failed: " + err);
+      });
+
+      focusPlayer();
+    } catch (e) {
+      say("error: " + e);
+    }
+  }
+
+  // ruffle.js is a classic script, so it is already parsed here.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+
+  /* ---------------- key plumbing ---------------- */
+  // Ruffle expects KeyboardEvents on the player element (that is exactly what its own
+  // virtual keyboard does), with `key` naming the virtual key. Flash virtual key codes:
+  // arrows 37/38/39/40, C=67, X=88, Z=90, P=80, Space=32, Shift=16.
+  // We set both `key` and `code` (ruffle.js reads both: __wbg_key_* / __wbg_code_*,
+  // and the wasm side carries "KeyC"/"ShiftLeft" identifiers) so letters and
+  // arrows resolve the same way on every WebView build.
+  var CODE_OF = {
+    "ArrowLeft": "ArrowLeft", "ArrowRight": "ArrowRight",
+    "ArrowUp": "ArrowUp", "ArrowDown": "ArrowDown",
+    "c": "KeyC", "x": "KeyX", "z": "KeyZ", "p": "KeyP",
+    "=": "Equal", "-": "Minus",
+    " ": "Space",
+    "Shift": "ShiftLeft"
+  };
+  function sendKey(key, type) {
+    if (!player) return;
+    var ev = new KeyboardEvent(type, {
+      key: key, code: CODE_OF[key] || "", bubbles: true, cancelable: true
+    });
+    player.dispatchEvent(ev);
+  }
+
+  /** A button may drive up to three virtual keys (A = jump = C + Space + ArrowUp). */
+  function keysOf(btn) {
+    var out = [];
+    for (var i = 1; i <= 3; i++) {
+      var k = btn.getAttribute(i === 1 ? "data-key" : "data-key" + i);
+      if (k && out.indexOf(k) === -1) out.push(k);
+    }
+    return out;
+  }
+
+  /*
+    STUCK-KEY SAFETY (v1.0.6, kept): button pointers are tracked at the WINDOW level,
+    so pointerup/pointercancel bubble here even when a finger slides off the button.
+  */
+  var held = {}; // pointerId -> {keys, btn}
+
+  function press(btn, pid) {
+    // offsetParent === null means display:none (a hidden control cannot be pressed,
+    // not even by an injected event or a weird event order).
+    var keys = keysOf(btn);
+    if (!keys.length || held[pid] || btn.offsetParent === null) return;
+    held[pid] = { keys: keys, btn: btn };
+    btn.classList.add("active");
+    if (btn.setPointerCapture) { try { btn.setPointerCapture(pid); } catch (e) {} }
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    for (var i = 0; i < keys.length; i++) sendKey(keys[i], "keydown");
+  }
+
+  function releasePointer(pid) {
+    var h = held[pid];
+    if (!h) return;
+    delete held[pid];
+    if (h.btn) h.btn.classList.remove("active");
+    if (h.btn && h.btn.releasePointerCapture) { try { h.btn.releasePointerCapture(pid); } catch (e) {} }
+    for (var i = 0; i < h.keys.length; i++) sendKey(h.keys[i], "keyup");
+  }
+
+  window.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    var btn = (t && t.closest) ? t.closest("[data-key]") : null;
+    if (btn) { e.preventDefault(); press(btn, e.pointerId); }
+  }, { passive: false });
+  ["pointerup", "pointercancel"].forEach(function (t) {
+    window.addEventListener(t, function (e) {
+      releasePointer(e.pointerId);
+      if (e.pointerId === stick.pid) stickEnd();
+    });
+  });
+
+  /* ---------------- floating analog stick ---------------- */
+  // Flash games of this era read the KEYBOARD, so "analog" movement is expressed as
+  // 8-way digital keys; what makes it feel native is the stick itself: it appears
+  // under your thumb, the knob tracks your finger 1:1 with a radius clamp, a
+  // dead zone stops drift, and diagonal pushes hold two arrows at once.
+  // v1.0.13: the DOWN direction is disabled — the knob still moves, but the pad
+  // sends no ArrowDown (the user asked for the circular control's down OFF).
+  var zone   = document.getElementById("stickzone");
+  var ring   = document.getElementById("stickRing");
+  var knob   = document.getElementById("stickKnob");
+  var TRAVEL = 56;    // px the knob can leave the anchor
+  var DEAD   = 24;    // px dead zone (no direction below this)
+  var AXIS   = 0.22;  // normalised axis threshold for diagonal blending
+  var stick  = { pid: null, ax: 0, ay: 0, keys: {} }; // keys = arrows currently held
+
+  var ARROW = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
+
+  function applyStickKeys(want) {
+    for (var dir in ARROW) {
+      if (!ARROW.hasOwnProperty(dir)) continue;
+      var should = !!want[dir];
+      if (should && !stick.keys[dir]) {
+        stick.keys[dir] = true;
+        sendKey(ARROW[dir], "keydown");
+      } else if (!should && stick.keys[dir]) {
+        stick.keys[dir] = false;
+        sendKey(ARROW[dir], "keyup");
+      }
+    }
+  }
+
+  function stickStart(e) {
+    if (stick.pid !== null) return;                 // one stick at a time
+    if (zone.offsetParent === null) return;         // controls hidden: nothing to touch
+    var r = zone.getBoundingClientRect();
+    var ax = e.clientX - r.left, ay = e.clientY - r.top;
+    stick.pid = e.pointerId;
+    stick.ax = ax; stick.ay = ay;
+    ring.style.left = ax + "px"; ring.style.top = ay + "px";
+    knob.style.left = ax + "px"; knob.style.top  = ay + "px";
+    ring.classList.add("on"); knob.classList.add("on");
+    stickUpdate(e.clientX, e.clientY);
+  }
+
+  function stickUpdate(clientX, clientY) {
+    if (stick.pid === null) return;
+    if (zone.offsetParent === null) { stickEnd(); return; }   // curtain came down mid-steer
+    var r = zone.getBoundingClientRect();
+    var dx = (clientX - r.left) - stick.ax;
+    var dy = (clientY - r.top)  - stick.ay;
+    var mag = Math.sqrt(dx * dx + dy * dy);
+    if (mag > TRAVEL) {                                // clamp the knob to the ring
+      dx = dx * TRAVEL / mag;
+      dy = dy * TRAVEL / mag;
+    }
+    knob.style.left = (stick.ax + dx) + "px";
+    knob.style.top  = (stick.ay + dy) + "px";
+    var want = { left: false, right: false, up: false, down: false };
+    if (mag >= DEAD) {
+      var nx = dx / TRAVEL, ny = dy / TRAVEL;
+      if (nx < -AXIS) want.left = true; else if (nx > AXIS) want.right = true;
+      if (ny < -AXIS) want.up = true;
+      /* "down" DISABLED on purpose (v1.0.13): the knob still follows the thumb and
+         the ring still shows the push, but no ArrowDown ever reaches the game. */
+    }
+    applyStickKeys(want);
+  }
+
+  function stickEnd() {
+    if (stick.pid === null) return;
+    stick.pid = null;
+    applyStickKeys({ left: false, right: false, up: false, down: false });
+    ring.classList.remove("on"); knob.classList.remove("on");
+  }
+
+  zone.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    stickStart(e);
+  }, { passive: false });
+
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerId === stick.pid) stickUpdate(e.clientX, e.clientY);
+  }, { passive: true });
+
+  function releaseAll() {
+    for (var pid in held) {
+      if (held.hasOwnProperty(pid)) {
+        var h = held[pid];
+        if (h.btn) h.btn.classList.remove("active");
+        for (var k = 0; k < h.keys.length; k++) sendKey(h.keys[k], "keyup");
+      }
+    }
+    held = {};
+    var act = document.querySelectorAll(".btn.active");
+    for (var i = 0; i < act.length; i++) act[i].classList.remove("active");
+    stickEnd();
+  }
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) releaseAll(); });
+
+  /* ---------------- circle cursor (visual only) ---------------- */
+  var cursor = document.getElementById("cursor");
+  var stage = document.getElementById("stage");
+  var cursorPid = null;
+
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-key], #stickzone")) return;
+    cursorPid = e.pointerId;
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+    cursor.classList.add("on", "press");
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (cursorPid === null || e.pointerId !== cursorPid) return;
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+  });
+  function cursorRelease(e) {
+    if (e.pointerId !== cursorPid) return;
+    cursorPid = null;
+    cursor.classList.remove("press", "on");
+  }
+  stage.addEventListener("pointerup", cursorRelease);
+  stage.addEventListener("pointercancel", cursorRelease);
+
+  /* ---------------- hide / show every touch control ---------------- */
+  // One chip (outside #pad and #stickzone, always on screen) hides BOTH the action
+  // buttons and the analog stick — and the visible cursor — for a clean picture.
+  // Re-tapping it brings everything back. The hardware keyboard still works.
+  // v1.0.12: the chip is now the ONLY way to hide the pad. The old double-tap on the
+  // game was removed — two quick taps on the stage (very common while mashing jump)
+  // silently took the controls away, and the "fix" was a tap the player could not see.
+  var pad = document.getElementById("pad");
+  var toggle = document.getElementById("padToggle");
+  var padVisible = true;
+
+  function setPadVisible(v) {
+    padVisible = v;
+    pad.classList.toggle("hidden", !v);
+    zone.classList.toggle("hidden", !v);
+    toggle.classList.toggle("off", !v);
+    toggle.textContent = v ? "HIDE" : "SHOW";   // say what the next tap does
+    if (!v) {
+      releaseAll();                       // nothing may keep walking behind the curtain
+      if (cursorPid !== null) { cursorPid = null; }
+      cursor.classList.remove("press", "on");
+    }
+  }
+
+  toggle.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setPadVisible(!padVisible);
+  });
+
+  // Keep the private-storage save mirror fresh: on a slow cadence and whenever the app
+  // is backgrounded (MainActivity also forces a snapshot in onPause).
+  setInterval(sm63Snapshot, 8000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) sm63Snapshot(); });
+})();
+</script>
+</body>
+</html>
