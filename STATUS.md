@@ -176,3 +176,10 @@ decidió; se le advirtió que el SWF del fan-game queda visible). GitHub rad1914
 public (verificado HTTP 200), GitLab ramsesar01/grow-island-android -> public. El release v1.0.9 y su APK
 son ahora descargables sin login (verificado por HTTP). Reversión: un PATCH a private en ambos si el
 usuario cambia de opinión.
+
+## 2026-12-07 16:25 CST | lead | v1.0.10 — LEFTOVERS DEL REPO manejados (pedido: "let leftovers handle repo
+publish repo"): (1) el ICONO del scaffold era de MARIO (gorro rojo sobre cielo) — reemplazado por uno de
+GROW Island (mar, isla, volcán con nube; vector); (2) .gitignore: fuera las secciones de Mario/AIR
+(super-mario-63.fws, /mario63-release); (3) menciones a "Super Mario 63" fuera del manifiesto y del
+DEBUG-CHECKLIST; (4) 22 MB de build/ regenerables, borrados. APK v1.0.10 (versionCode 1010, sha256
+c553743e...), verify exit 0, regresión 21/21. Falta: push + release nuevo.

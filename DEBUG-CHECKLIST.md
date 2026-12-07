@@ -35,7 +35,7 @@ teléfono. Estas son las hipótesis, de más probable a menos, con síntoma y pr
 
 ## 4. La app no abre / se cierra sola
 
-- **Síntoma**: se cierra al tocar "Super Mario 63"… perdón, "Grow Island"; o pantalla en blanco.
+- **Síntoma**: se cierra al abrir "Grow Island"; o pantalla en blanco.
 - **Prueba**: abre y espera 30 s (el juego pesa ~1 MB + 30 MB de wasm; en teléfonos lentos
   tarda). Si sale la pantalla de diagnóstico (letras sobre negro), **mándame foto**: esa
   pantalla dice exactamente qué falló (servidor, assets, etc.).
@@ -57,7 +57,7 @@ teléfono. Estas son las hipótesis, de más probable a menos, con síntoma y pr
 
 ## 7. Detalle cosmético conocido
 
-- La pastilla de estado dice "loaded – press A / tap START" (heredado de Mario). No rompe nada.
+- La pastilla de estado decía "press A / tap START" (heredado); ya dice "loaded – toca PLAY".
 
 ## Cómo acotar rápido (mándame esto)
 

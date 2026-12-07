@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android app for Super Mario 63 (SWF v8, AVM1/AS2) - Path C build.
+  Android app for GROW Island (SWF v6, AVM1) — offline player build.
 
   Why this exists instead of the AIR build in ../app/:
   the game is 100% ActionScript 2 (19 DoAction tags, 0 DoABC) and Adobe/Harman AIR's
@@ -13,8 +13,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.rad.growisland"
-    android:versionCode="1009"
-    android:versionName="1.0.9">
+    android:versionCode="1010"
+    android:versionName="1.0.10">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
