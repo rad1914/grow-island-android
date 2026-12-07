@@ -155,3 +155,12 @@ un localStorage bloqueado podía borrar el único respaldo bueno) y snapshot en 
 estado puesto en lenguaje de usuario ("loaded – toca PLAY"). APK v1.0.9 (versionCode 1009, sha256
 a321b35c7e35...), verify exit 0, regresión 21/21, prueba visual
 evidence/pantalla/final_v109_1600x720.png.
+
+## 2026-12-07 15:55 CST | lead | PUBLICADO (pedido: "let release repo"). Auditoría express previa: sin
+secretos tracked (keystore pass, APK y env/ ignorados). Repo PRIVADO en GitHub:
+rad1914/grow-island-android (privado porque el SWF es fan-game, misma razón que Mario 63), push por SSH
+con la llave samo (commit 20e1850). Release v1.0.9 con el APK adjunto:
+https://github.com/rad1914/grow-island-android/releases/tag/v1.0.9 (cuerpo del release reescrito limpio:
+la primera versión salió con el markdown dañado por comillas del shell — corregido por PATCH).
+Asset VERIFICADO por md5 (descargado del release == local: 0c85d6908638690d2aa175cb71b25f28). APK también
+en gofile: https://gofile.io/d/X6WArGIH.
