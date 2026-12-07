@@ -183,3 +183,9 @@ GROW Island (mar, isla, volcán con nube; vector); (2) .gitignore: fuera las sec
 (super-mario-63.fws, /mario63-release); (3) menciones a "Super Mario 63" fuera del manifiesto y del
 DEBUG-CHECKLIST; (4) 22 MB de build/ regenerables, borrados. APK v1.0.10 (versionCode 1010, sha256
 c553743e...), verify exit 0, regresión 21/21. Falta: push + release nuevo.
+
+## 2026-12-07 16:30 CST | lead | v1.0.10 PUBLICADO: push a GitLab y GitHub (453c04a), asset del release
+v1.0.9 reemplazado por el APK v1.0.10 (borrado + subida, 11334741 B), md5 verificado a2fea5a0..., y
+nuevo link de gofile https://gofile.io/d/QWzZ9P9P (el anterior X6WArGIH queda obsoleto). Cuerpo del
+release actualizado (md5 nuevo, link nuevo, mención del icono propio). Con esto los leftovers del repo
+están manejados Y publicados.
