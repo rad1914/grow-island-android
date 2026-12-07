@@ -19,7 +19,8 @@
   #stage { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; }
   /* v1.0.4: el marco cuadrado se mide con JS (fitGamebox abajo), NO con aspect-ratio —
      el WebView de Android no soporta aspect-ratio y el marco se rompía (juego recortado). */
-  #gamebox { position: relative; flex: 0 0 auto; background: #000; }
+  #gamebox { position: absolute; left: 50%; top: 50%; background: #000;
+             transform: translate(-50%, -50%); }
   ruffle-player { display: block; width: 100%; height: 100%; outline: none; }
 
   /* ================= circle cursor (visual only) ================= */
@@ -100,16 +101,26 @@
   // marco se hacía ancho -> el juego salía recortado (lo vio el usuario en su teléfono).
   (function fitGamebox() {
     var box = document.getElementById("gamebox");
+    var stage = document.getElementById("stage");
     function fit() {
-      var vw = window.innerWidth || 0, vh = window.innerHeight || 0;
-      if (!box || !vw || !vh) return;
+      if (!box || !stage) return;
+      // medir la CAJA REAL del juego (no window: en el teléfono la ventana puede incluir
+      // zonas que el área visible no tiene, p. ej. con la barra de estado asomada)
+      var r = stage.getBoundingClientRect();
+      var vw = r.width, vh = r.height;
+      if (!vw || !vh) return;
       var s = Math.min(vw / 760, vh / 640);        // el mayor tamaño posible sin pasarse
       box.style.width = Math.max(1, Math.floor(760 * s)) + "px";
       box.style.height = Math.max(1, Math.floor(640 * s)) + "px";
     }
     fit();
-    window.addEventListener("resize", fit);
-    window.addEventListener("orientationchange", fit);
+    // v1.0.5: re-medir cuando el layout ya esté quieto (Ruffle arranca tarde y la barra
+    // de estado del teléfono puede aparecer/desaparecer después del load)
+    var t = null;
+    function debounced() { clearTimeout(t); t = setTimeout(fit, 200); }
+    window.addEventListener("resize", debounced);
+    window.addEventListener("orientationchange", debounced);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) debounced(); });
   })();
   var player = null;
 
@@ -171,7 +182,7 @@
       player.style.height = "100%";
       document.getElementById("gamebox").appendChild(player);
 
-      player.addEventListener("loadeddata", function () { say("loaded – press A / tap START"); });
+      player.addEventListener("loadeddata", function () { say("loaded – toca PLAY"); });
       player.addEventListener("error", function (e) { say("player error: " + (e && e.detail ? e.detail : "unknown")); });
 
       // Keep the keyboard focus on the player element.
@@ -180,7 +191,7 @@
       player.addEventListener("pointerup", focusPlayer);
 
       player.load({ url: "grow_island.swf", refererPolicy: "no-referrer" }).then(function () {
-        say("loaded – game is running");
+        say("loaded – toca PLAY");
         focusPlayer();
         try { if (player.play) player.play(); } catch (e) {}
       }).catch(function (err) {

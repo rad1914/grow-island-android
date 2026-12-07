@@ -108,3 +108,18 @@ COMPLETA (instrucciones, PLAY, selector de idioma y la fila de paneles con sus 8
 Regresión táctil 21/21 PASS. APK v1.0.4 (versionCode 1004, sha256 63c42adc540e...). Evidencia:
 evidence/pantalla/square_v104_800x500.png. PENDIENTE: la prueba definitiva es el teléfono del usuario
 (el marco va en píxeles reales, así que debería verse cuadrado y completo).
+
+## 2026-12-07 10:15 CST | lead | v1.0.5 — endurecimiento del encuadre tras medir la captura del teléfono
+(Screenshot_20261207-100900). MEDICIÓN de esa captura (hecha por el lead): el juego se ve a
+854x720 = su proporción NATURAL (1.19) -> el arreglo de v1.0.4 FUNCIONÓ en el teléfono. Dos
+detalles restantes: (a) descentrado ~34px (barras 407 izq vs 339 der), (b) la barra de estado del
+teléfono (reloj/batería) visible — la app ya re-aplica inmersivo en onResume/onWindowFocus, es
+comportamiento normal tras un desliz. CAMBIOS v1.0.5: fitGamebox ahora mide la CAJA REAL del juego
+(stage.getBoundingClientRect) y no window (que en el teléfono incluye zonas que el área visible no
+tiene); centrado ABSOLUTO (left/top 50% + translate) en vez de flex (más robusto en WebViejos);
+re-medición con debounce en resize/orientationchange/visibilitychange (Ruffle arranca tarde y la
+barra de estado cambia el tamaño después del load); texto de estado "loaded – toca PLAY" (ya no
+"press A", que era de Mario). MEDIDO en Chromium: juego centrado exacto (x=400 de 800, barras
+155/155 simétricas) y escena cuadrada. Regresión 21/21 PASS. APK v1.0.5 (versionCode 1005, sha256
+7da854ede4a4...). Si el descentrado persiste en el teléfono, es alineación interna del SWF y se
+documenta como tal (no ignorable desde fuera).
