@@ -96,3 +96,15 @@ el SWF estira al área, un área con la proporción del juego = dibujo 1:1 sin e
 de la página), estiramiento: NINGUNO. Regresión táctil 21/21 PASS intacta (el player sigue siendo el
 elemento de arriba sobre el área de juego y recibe los eventos). APK v1.0.3 (versionCode 1003, sha256
 b6b93715...), verify-webview-apk.sh exit 0. Evidencia: evidence/pantalla/square_v103_800x500.png.
+
+## 2026-12-06 20:55 CST | lead | v1.0.4 (pedido: "let wrong scaling" — captura del teléfono con el juego
+RECORTADO arriba y abajo en v1.0.3). CAUSA RAIZ: v1.0.3 fijaba el marco cuadrado con CSS `aspect-ratio`,
+que el **WebView de Android no soporta** -> el marco se hizo ancho -> el SWF (que estira su escena al área
+exacta) llenó el ancho y recortó arriba/abajo. En Chromium de PC sí funcionaba, por eso mis pruebas no lo
+vieron. ARREGLO (v1.0.4): `fitGamebox()` en JS mide la ventana y pone el marco en PÍXELES exactos con la
+proporción natural del juego (760x640, "contain") — eso funciona en cualquier WebView. MEDIDO en Chromium
+800x500: juego visible 593x500 (relación 1.19 = natural), barras 104/103px, sin estirar, y la escena sale
+COMPLETA (instrucciones, PLAY, selector de idioma y la fila de paneles con sus 8 casillas, nada cortado).
+Regresión táctil 21/21 PASS. APK v1.0.4 (versionCode 1004, sha256 63c42adc540e...). Evidencia:
+evidence/pantalla/square_v104_800x500.png. PENDIENTE: la prueba definitiva es el teléfono del usuario
+(el marco va en píxeles reales, así que debería verse cuadrado y completo).

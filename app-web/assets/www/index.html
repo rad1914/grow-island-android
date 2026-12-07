@@ -17,11 +17,9 @@
     font-family: system-ui, sans-serif;
   }
   #stage { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; }
-  /* v1.0.3: el juego se ve CUADRADO (su proporción natural 760x640), centrado, y las
-     líneas negras de los lados son el fondo (pedido: "display square no matter black
-     lines side"). El #gamebox fija la proporción — como el SWF estira su contenido al
-     tamaño exacto de su área, un área con la proporción del juego = dibujo sin estirar. */
-  #gamebox { aspect-ratio: 760 / 640; height: 100%; width: auto; max-width: 100%; }
+  /* v1.0.4: el marco cuadrado se mide con JS (fitGamebox abajo), NO con aspect-ratio —
+     el WebView de Android no soporta aspect-ratio y el marco se rompía (juego recortado). */
+  #gamebox { position: relative; flex: 0 0 auto; background: #000; }
   ruffle-player { display: block; width: 100%; height: 100%; outline: none; }
 
   /* ================= circle cursor (visual only) ================= */
@@ -95,6 +93,24 @@
 <script>
 (function () {
   var statusEl = document.getElementById("status");
+  // v1.0.4: el marco del juego con la proporción NATURAL del SWF (760x640), medido en
+  // píxeles reales de la ventana. Así el SWF (que estira su escena al tamaño exacto de
+  // su área) pinta 1:1: nada recortado, nada estirado, y el negro de los lados es el
+  // fondo. Antes se usaba CSS aspect-ratio: el WebView de Android no lo soporta y el
+  // marco se hacía ancho -> el juego salía recortado (lo vio el usuario en su teléfono).
+  (function fitGamebox() {
+    var box = document.getElementById("gamebox");
+    function fit() {
+      var vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+      if (!box || !vw || !vh) return;
+      var s = Math.min(vw / 760, vh / 640);        // el mayor tamaño posible sin pasarse
+      box.style.width = Math.max(1, Math.floor(760 * s)) + "px";
+      box.style.height = Math.max(1, Math.floor(640 * s)) + "px";
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", fit);
+  })();
   var player = null;
 
   // v1.0.6+: no auto-hide. The line stays on screen until another message replaces it.
